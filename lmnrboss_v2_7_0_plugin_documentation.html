@@ -1,0 +1,1161 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lmnrboss v2.7.0 — Paper Plugin Documentation</title>
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#f5f3ff',
+              100: '#ede9fe',
+              200: '#ddd6fe',
+              300: '#c4b5fd',
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+              700: '#6d28d9',
+              800: '#5b21b6',
+              900: '#4c1d95',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <script>
+    // Initialize theme before render to avoid flash
+    (function () {
+      try {
+        const stored = localStorage.getItem('lmnrboss-theme');
+        if (stored === 'dark' || (!stored && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('dark');
+        } else {
+          document.documentElement.classList.remove('dark');
+        }
+      } catch (e) {
+        document.documentElement.classList.add('dark');
+      }
+    })();
+  </script>
+</head>
+<body class="bg-white text-zinc-900 dark:bg-zinc-950 dark:text-zinc-100 font-sans antialiased selection:bg-brand-500/20 selection:text-brand-600 dark:selection:text-brand-300">
+
+  <!-- Toast Notification Container (Replaces alert) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-40 w-full border-b border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-950/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Left: Mobile menu button + Brand -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" type="button" aria-label="Open navigation" class="lg:hidden p-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800/70 transition-colors">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+
+        <a href="#overview" class="flex items-center gap-2.5 group">
+          <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-brand-500 to-indigo-600 flex items-center justify-center text-white shadow-sm shadow-brand-500/20">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+          </div>
+          <div class="flex items-baseline gap-2">
+            <span class="font-bold tracking-tight text-base sm:text-lg text-zinc-900 dark:text-white">Lmnrboss</span>
+            <span class="text-xs font-mono font-medium px-2 py-0.5 rounded-full bg-brand-50 text-brand-700 border border-brand-200 dark:bg-brand-500/10 dark:text-brand-300 dark:border-brand-500/20">v2.7.0</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Center: Quick Global Filter / Jump -->
+      <div class="hidden md:flex items-center flex-1 max-w-md mx-4">
+        <div class="relative w-full">
+          <svg class="w-4 h-4 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+          </svg>
+          <input id="global-jump-input" type="text" placeholder="Jump to command, skill, ultimate, or config..." class="w-full pl-9 pr-14 py-1.5 text-sm rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/80 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40 focus:border-brand-500 transition-all" />
+          <kbd class="hidden sm:inline-block absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-mono text-zinc-400 bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 rounded px-1.5 py-0.5">/</kbd>
+        </div>
+      </div>
+
+      <!-- Right: Metadata Badges & Theme Toggle -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <div class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-zinc-500 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 px-2.5 py-1 rounded-md">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          Paper 26.3 · Java 25
+        </div>
+
+        <button id="theme-toggle" type="button" aria-label="Toggle dark mode" class="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors">
+          <!-- Sun icon (shown in dark mode) -->
+          <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+          <!-- Moon icon (shown in light mode) -->
+          <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer-backdrop" class="fixed inset-0 z-40 bg-zinc-950/50 backdrop-blur-xs hidden lg:hidden" aria-hidden="true"></div>
+  <aside id="mobile-drawer" class="fixed inset-y-0 left-0 z-50 w-72 bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 transform -translate-x-full transition-transform duration-200 ease-out lg:hidden flex flex-col">
+    <div class="h-16 px-4 flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800">
+      <span class="font-semibold text-sm text-zinc-900 dark:text-white">Documentation</span>
+      <button id="mobile-drawer-close" type="button" aria-label="Close navigation" class="p-2 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
+    <nav id="mobile-nav-links" class="p-4 space-y-1 overflow-y-auto flex-1 text-sm"></nav>
+  </aside>
+
+  <!-- Main Layout Container -->
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex flex-col lg:flex-row gap-10">
+
+      <!-- Sticky Desktop Sidebar -->
+      <aside class="hidden lg:block w-64 shrink-0">
+        <div class="sticky top-16 pt-8 pb-12 max-h-[calc(100vh-4rem)] overflow-y-auto pr-2">
+          <p class="px-3 mb-2 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500">Guide Contents</p>
+          <nav id="desktop-nav-links" class="space-y-1 text-sm"></nav>
+
+          <div class="mt-8 p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50">
+            <div class="text-xs font-semibold text-zinc-800 dark:text-zinc-200 mb-1">Environment Specs</div>
+            <ul class="text-xs text-zinc-500 dark:text-zinc-400 space-y-1 font-mono">
+              <li>• Plugin: v2.7.0</li>
+              <li>• Server: Paper 26.3</li>
+              <li>• Runtime: Java 25</li>
+              <li>• Optional: PAPI, MV-Core</li>
+            </ul>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Documentation Content -->
+      <main class="flex-1 min-w-0 py-8 sm:py-12 space-y-16">
+
+        <!-- SECTION 1: OVERVIEW & QUICK START -->
+        <section id="overview" class="scroll-mt-24 space-y-8">
+          <div class="space-y-4 border-b border-zinc-200 dark:border-zinc-800 pb-8">
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-xs font-medium bg-brand-50 text-brand-700 border border-brand-200/80 dark:bg-brand-500/10 dark:text-brand-300 dark:border-brand-500/20">
+              <span>Paper Plugin Guide</span>
+              <span class="text-brand-400">•</span>
+              <span>Updated Dec 2, 2026</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-900 dark:text-white">
+              Lmnrboss <span class="text-brand-600 dark:text-brand-400">2.7.0</span>
+            </h1>
+            <p class="text-base sm:text-lg text-zinc-600 dark:text-zinc-400 leading-relaxed max-w-3xl">
+              Lmnrboss adds instanced boss rooms to your Paper server (<code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">api-version 26.3</code>, <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200">Java 25</code>). Players step into a portal, choose <strong>Solo</strong> or <strong>Party</strong>, select a <strong>Difficulty</strong>, and battle custom bosses equipped with 21 skills, 19 ultimates, awakened phases, and reward GUIs.
+            </p>
+          </div>
+
+          <!-- Core Pillars Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
+              <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                Instanced Rooms & Queues
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Each room holds one boss with a lobby, boss spot, and optional exit area. Group multiple rooms behind a single portal so parties spread out and extra parties queue automatically.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
+              <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+                In-Game Boss Editor
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Bosses feature skills, ultimates, multi-phase transitions, an awakened form, custom armor, and reward GUIs—all editable in-game via <code class="font-mono text-xs text-brand-600 dark:text-brand-400">/worldboss manage</code>.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
+              <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                Dynamic Difficulty & Scaling
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Difficulty controls boss copy count (1 to 3 by default, configurable up to 5) alongside health, damage, and reward multipliers, plus optional per-player party scaling.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40">
+              <div class="flex items-center gap-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100 mb-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Arena Build Safety
+              </div>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                With <code class="font-mono text-xs text-emerald-600 dark:text-emerald-400">protect-blocks: true</code> (default), bosses, minions, and projectiles never break or burn blocks. Visuals rely purely on particles and sounds.
+              </p>
+            </div>
+          </div>
+
+          <!-- Interactive Quick Start Checklist -->
+          <div id="quickstart" class="scroll-mt-24 pt-2 space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h2 class="text-xl font-bold tracking-tight text-zinc-900 dark:text-white">Setup & Quick Start</h2>
+                <p class="text-sm text-zinc-500 dark:text-zinc-400">Drop the jar in <code class="font-mono text-xs">plugins/</code>, restart, and build your first boss room in 8 steps. Click steps to track progress.</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span id="setup-progress-text" class="text-xs font-mono text-zinc-500 dark:text-zinc-400">0 / 8 completed</span>
+                <button id="reset-setup-btn" type="button" class="text-xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 underline underline-offset-2">Reset</button>
+              </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full h-1.5 bg-zinc-100 dark:bg-zinc-800 rounded-full overflow-hidden">
+              <div id="setup-progress-bar" class="h-full bg-brand-600 dark:bg-brand-500 transition-all duration-300 w-0"></div>
+            </div>
+
+            <div id="quickstart-steps" class="space-y-3">
+              <!-- Populated via JS -->
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/60 flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-600 dark:text-zinc-400">
+              <span>Optional dependencies: <strong>PlaceholderAPI</strong> &amp; <strong>Multiverse-Core</strong>. Language files live in <code class="font-mono text-zinc-800 dark:text-zinc-200">plugins/Lmnrboss/lang/</code> (<code class="font-mono">en</code>, <code class="font-mono">es</code>).</span>
+              <button type="button" data-copy="/worldboss reload" class="copy-btn inline-flex items-center gap-1.5 font-mono px-2.5 py-1 rounded-md bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-800 dark:text-zinc-200 hover:border-brand-500 transition-colors">
+                <span>/worldboss reload</span>
+                <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 2: COMMANDS & PERMISSIONS -->
+        <section id="commands" class="scroll-mt-24 space-y-6 border-t border-zinc-200 dark:border-zinc-800 pt-12">
+          <div class="space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Commands & Permissions</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">
+              Click any command to copy it to your clipboard. Command aliases: <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-brand-600 dark:text-brand-400">/bossparty</code> for <code class="font-mono text-xs">/party</code> and <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-brand-600 dark:text-brand-400">/bossworld</code> for <code class="font-mono text-xs">/worldboss</code>.
+            </p>
+          </div>
+
+          <!-- Permission Badges -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40">
+              <div>
+                <div class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400">worldboss.play</div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Required for <code class="font-mono">/party</code> &amp; player menus</div>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-300 dark:border-emerald-500/20">Default: Everyone</span>
+            </div>
+
+            <div class="flex items-center justify-between p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/40">
+              <div>
+                <div class="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400">worldboss.admin</div>
+                <div class="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">Required to edit rooms, bosses, rewards &amp; settings</div>
+              </div>
+              <span class="text-xs font-medium px-2.5 py-1 rounded-md bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:text-amber-300 dark:border-amber-500/20">Default: OPs</span>
+            </div>
+          </div>
+
+          <!-- Filter & Tabs Bar -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 self-start">
+              <button type="button" data-cmd-tab="all" class="cmd-tab active px-3 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs transition-all">All (20)</button>
+              <button type="button" data-cmd-tab="player" class="cmd-tab px-3 py-1.5 text-xs font-medium rounded-md text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Player (9)</button>
+              <button type="button" data-cmd-tab="admin" class="cmd-tab px-3 py-1.5 text-xs font-medium rounded-md text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Admin (11)</button>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <input id="cmd-search" type="text" placeholder="Filter commands..." class="w-full pl-3 pr-8 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+              <svg class="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+            </div>
+          </div>
+
+          <!-- Commands Table -->
+          <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/70 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <th class="py-3 px-4">Command</th>
+                  <th class="py-3 px-4 hidden sm:table-cell">Role</th>
+                  <th class="py-3 px-4">Description</th>
+                  <th class="py-3 px-4 text-right w-16">Copy</th>
+                </tr>
+              </thead>
+              <tbody id="commands-tbody" class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 3: DIFFICULTY & SCALING -->
+        <section id="difficulty" class="scroll-mt-24 space-y-6 border-t border-zinc-200 dark:border-zinc-800 pt-12">
+          <div class="space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Difficulty & Scaling</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">
+              Players select a difficulty every time they enter a portal (after choosing Solo or Party). Multipliers apply to <strong>each boss copy</strong>, and every spawned copy must be defeated to win.
+            </p>
+          </div>
+
+          <!-- Difficulty Multipliers Table -->
+          <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/70 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <th class="py-3 px-4">Difficulty</th>
+                  <th class="py-3 px-4">Boss Copies</th>
+                  <th class="py-3 px-4">Health</th>
+                  <th class="py-3 px-4">Damage</th>
+                  <th class="py-3 px-4">Rewards</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70 font-mono text-xs sm:text-sm">
+                <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40">
+                  <td class="py-3.5 px-4 font-sans font-semibold text-emerald-600 dark:text-emerald-400">Easy</td>
+                  <td class="py-3.5 px-4">1</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×0.6</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×0.7</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×0.75</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40">
+                  <td class="py-3.5 px-4 font-sans font-semibold text-sky-600 dark:text-sky-400">Normal</td>
+                  <td class="py-3.5 px-4">1</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.0</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.0</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.0</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40">
+                  <td class="py-3.5 px-4 font-sans font-semibold text-amber-600 dark:text-amber-400">Hard</td>
+                  <td class="py-3.5 px-4">2</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.6</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.35</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.5</td>
+                </tr>
+                <tr class="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40">
+                  <td class="py-3.5 px-4 font-sans font-semibold text-rose-600 dark:text-rose-400">Nightmare</td>
+                  <td class="py-3.5 px-4">3</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×2.5</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×1.8</td>
+                  <td class="py-3.5 px-4 text-zinc-600 dark:text-zinc-300">×2.5</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="text-xs text-zinc-500 dark:text-zinc-400">
+            Customize multipliers under <code class="font-mono text-zinc-800 dark:text-zinc-200">difficulties:</code> in <code class="font-mono text-zinc-800 dark:text-zinc-200">config.yml</code>; the <code class="font-mono">bosses</code> count accepts values from <strong>1 to 5</strong>.
+          </p>
+
+          <!-- Scaling & Rewards Cards -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-1.5">
+              <div class="font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">scaling.health: true</div>
+              <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Party Health Scaling</h3>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Grows boss health by <code class="font-mono">health-per-player</code> (default <strong>+25%</strong>) for each extra player. Set to <code class="font-mono">false</code> for fixed health, or toggle inside the boss editor.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-1.5">
+              <div class="font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">scaling.enabled: true</div>
+              <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Skill & Minion Scaling</h3>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Adds extra skill targets and summoned minions as the party grows—adding +1 for every <code class="font-mono">players-per-extra</code> (default <strong>3</strong>) players.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-1.5">
+              <div class="font-mono text-xs font-semibold text-brand-600 dark:text-brand-400">rewards.min-damage-share</div>
+              <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Reward Qualification</h3>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                Rewards pay out once when the final boss copy dies using combined damage. Players must deal at least <strong>3%</strong> (<code class="font-mono">0.03</code>) of total damage to qualify. Queued parties keep their chosen difficulty.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- SECTION 4: SKILLS & ULTIMATES -->
+        <section id="combat" class="scroll-mt-24 space-y-6 border-t border-zinc-200 dark:border-zinc-800 pt-12">
+          <div class="space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Skills & Ultimates</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">
+              Bosses have <strong>21 regular skills</strong> on short cooldowns and <strong>19 long-cooldown ultimates</strong> with on-screen warnings. After casting an ultimate, the boss becomes <strong>exhausted</strong> (staggered and taking bonus damage). Configure both in <code class="font-mono text-xs">/worldboss manage</code>.
+            </p>
+          </div>
+
+          <!-- SUPER Ultimates Callout -->
+          <div class="p-4 rounded-xl border border-brand-200 dark:border-brand-500/30 bg-brand-50/60 dark:bg-brand-500/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-mono font-semibold uppercase px-2 py-0.5 rounded bg-brand-600 text-white">Awakened Only</span>
+                <span class="text-sm font-semibold text-zinc-900 dark:text-white">SUPER Ultimate Presets</span>
+              </div>
+              <p class="text-xs text-zinc-600 dark:text-zinc-300">
+                SUPER ultimates trigger exclusively while a boss is in its awakened form. Shipped presets in <code class="font-mono">ultimates.yml</code>: <strong>Void Collapse</strong>, <strong>Storm of Gods</strong>, and <strong>Domain Expansion Unbound</strong>.
+              </p>
+            </div>
+            <button type="button" data-copy="/worldboss ultimates" class="copy-btn shrink-0 inline-flex items-center gap-1.5 font-mono text-xs px-3 py-1.5 rounded-lg bg-white dark:bg-zinc-900 border border-brand-200 dark:border-brand-500/30 text-brand-700 dark:text-brand-300 hover:border-brand-500 transition-colors">
+              <span>/worldboss ultimates</span>
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          </div>
+
+          <!-- Skills / Ultimates Switcher & Search -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="inline-flex p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 self-start">
+              <button type="button" data-combat-tab="skills" class="combat-tab active px-3.5 py-1.5 text-xs font-medium rounded-md bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-xs transition-all">Regular Skills (21)</button>
+              <button type="button" data-combat-tab="ultimates" class="combat-tab px-3.5 py-1.5 text-xs font-medium rounded-md text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-all">Ultimates (19)</button>
+            </div>
+
+            <div class="relative w-full sm:w-64">
+              <input id="combat-search" type="text" placeholder="Search skills or ultimates..." class="w-full pl-3 pr-8 py-1.5 text-xs rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-brand-500/40" />
+              <svg class="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z"/></svg>
+            </div>
+          </div>
+
+          <!-- Regular Skills View -->
+          <div id="skills-panel" class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/70 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <th class="py-3 px-4 w-44">Skill</th>
+                  <th class="py-3 px-4 w-32">Cooldown</th>
+                  <th class="py-3 px-4">Combat Effect</th>
+                </tr>
+              </thead>
+              <tbody id="skills-tbody" class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Ultimates View -->
+          <div id="ultimates-panel" class="hidden overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/70 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <th class="py-3 px-4 w-44">Ultimate</th>
+                  <th class="py-3 px-4 w-48">Type ID</th>
+                  <th class="py-3 px-4">Effect &amp; Set</th>
+                </tr>
+              </thead>
+              <tbody id="ultimates-tbody" class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- SECTION 5: CONFIGURATION & TROUBLESHOOTING -->
+        <section id="configuration" class="scroll-mt-24 space-y-8 border-t border-zinc-200 dark:border-zinc-800 pt-12">
+          <div class="space-y-2">
+            <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Configuration & Files</h2>
+            <p class="text-sm text-zinc-600 dark:text-zinc-400">
+              Most settings reside in <code class="font-mono text-xs px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800">config.yml</code> and can be toggled in-game via <code class="font-mono text-xs text-brand-600 dark:text-brand-400">/worldboss settings</code>. Run <code class="font-mono text-xs text-brand-600 dark:text-brand-400">/worldboss reload</code> after manual edits.
+            </p>
+          </div>
+
+          <!-- config.yml Table -->
+          <div class="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/70 text-xs font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <th class="py-3 px-4">Setting Key</th>
+                  <th class="py-3 px-4">Default</th>
+                  <th class="py-3 px-4">Behavior</th>
+                </tr>
+              </thead>
+              <tbody id="config-tbody" class="divide-y divide-zinc-200/70 dark:divide-zinc-800/70">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Data Files & Boss Armor Tip -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-2">
+              <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Plugin Directory Files</h3>
+              <ul class="text-xs text-zinc-600 dark:text-zinc-400 space-y-1.5">
+                <li><code class="font-mono text-zinc-800 dark:text-zinc-200">bosses.yml</code> — Boss definitions, stats, and <code class="font-mono">equipment-items</code></li>
+                <li><code class="font-mono text-zinc-800 dark:text-zinc-200">ultimates.yml</code> — Ultimate warnings, cooldowns, durations &amp; SUPER presets</li>
+                <li><code class="font-mono text-zinc-800 dark:text-zinc-200">rewards.yml</code> — Boss drop tables and reward GUIs</li>
+                <li><code class="font-mono text-zinc-800 dark:text-zinc-200">playerdata.yml</code> &amp; <code class="font-mono text-zinc-800 dark:text-zinc-200">lang/</code> — Player stats and <code class="font-mono">en</code> / <code class="font-mono">es</code> locales</li>
+              </ul>
+            </div>
+
+            <div class="p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/50 dark:bg-zinc-900/40 space-y-2">
+              <h3 class="text-sm font-semibold text-zinc-900 dark:text-white">Equipping Boss Armor</h3>
+              <p class="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                To equip armor or held items onto a boss: open it via <code class="font-mono text-brand-600 dark:text-brand-400">/worldboss manage</code> and either <strong>click an equipment slot with an item on your cursor</strong>, or <strong>Shift+click</strong> with the item in your main hand.
+              </p>
+            </div>
+          </div>
+
+          <!-- Troubleshooting Accordion -->
+          <div id="troubleshooting" class="scroll-mt-24 pt-4 space-y-4">
+            <div class="space-y-1">
+              <h2 class="text-2xl font-bold tracking-tight text-zinc-900 dark:text-white">Troubleshooting</h2>
+              <p class="text-sm text-zinc-600 dark:text-zinc-400">Common setup diagnostics and runtime checks.</p>
+            </div>
+
+            <div id="troubleshooting-list" class="space-y-2.5">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="border-t border-zinc-200 dark:border-zinc-800 pt-8 pb-12 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-zinc-500 dark:text-zinc-400">
+          <div>Lmnrboss v2.7.0 Documentation · Built for Paper 26.3 (Java 25)</div>
+          <div class="flex items-center gap-4">
+            <a href="#overview" class="hover:text-zinc-900 dark:hover:text-zinc-200 transition-colors">Back to top ↑</a>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Application Data & Interactive Logic -->
+  <script>
+    (function () {
+      // ==========================================
+      // 1. STRUCTURED GUIDE DATA (Lmnrboss 2.7.0)
+      // ==========================================
+      const NAV_ITEMS = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'quickstart', label: 'Setup & Quick Start' },
+        { id: 'commands', label: 'Commands & Permissions' },
+        { id: 'difficulty', label: 'Difficulty & Scaling' },
+        { id: 'combat', label: 'Skills & Ultimates' },
+        { id: 'configuration', label: 'Configuration & Files' },
+        { id: 'troubleshooting', label: 'Troubleshooting' },
+      ];
+
+      const QUICKSTART_STEPS = [
+        {
+          step: 1,
+          title: 'Install & Restart Server',
+          desc: 'Drop Lmnrboss-2.7.0.jar into your plugins/ folder and restart your Paper 26.3 (Java 25) server.',
+          cmd: null
+        },
+        {
+          step: 2,
+          title: 'Create a Boss Room',
+          desc: 'Open the arenas GUI or create a room directly by ID.',
+          cmd: '/worldboss arena create <id>'
+        },
+        {
+          step: 3,
+          title: 'Set Lobby, Boss Spawn & Exit Points',
+          desc: 'Stand in each location and run the corresponding subcommand (exit is optional for a walk-out area).',
+          cmd: '/worldboss arena lobby <id>',
+          extraCmds: ['/worldboss arena bossspawn <id>', '/worldboss arena exit <id>']
+        },
+        {
+          step: 4,
+          title: 'Create & Assign a Boss',
+          desc: 'Configure boss skills, ultimates, armor, and rewards in the GUI, then bind the boss to your room.',
+          cmd: '/worldboss arena boss <id> <boss>',
+          extraCmds: ['/worldboss manage']
+        },
+        {
+          step: 5,
+          title: 'Select & Register the Portal Region',
+          desc: 'Get the Portal Wand, Left-click corner 1, Right-click corner 2, and add the selection as a portal (or exitarea).',
+          cmd: '/worldboss wand',
+          extraCmds: ['/worldboss portal <id> add', '/worldboss exitarea <id> add']
+        },
+        {
+          step: 6,
+          title: 'Enter the Portal',
+          desc: 'Step into the active portal to open the Solo or Party menu, followed by the Difficulty selector.',
+          cmd: null
+        },
+        {
+          step: 7,
+          title: 'Group Multiple Rooms (Optional)',
+          desc: 'Place several rooms behind a single portal so parties spread out and extra parties queue in order.',
+          cmd: '/worldboss group create <id>',
+          extraCmds: ['/worldboss group add <group> <room>']
+        },
+        {
+          step: 8,
+          title: 'Run Diagnostics',
+          desc: 'If a room will not open, run diagnose to list any missing spawn points, portals, or boss assignments.',
+          cmd: '/worldboss diagnose'
+        }
+      ];
+
+      const COMMANDS = [
+        // Player commands
+        { cmd: '/party create', role: 'player', desc: 'Start a new party' },
+        { cmd: '/party invite <player>', role: 'player', desc: 'Invite a player (or use /party accept / deny to answer an invite)' },
+        { cmd: '/party leave', role: 'player', desc: 'Leave your party (or use /party kick <player> / disband)' },
+        { cmd: '/party list', role: 'player', desc: 'Show current party members (max size is party.size, default 4)' },
+        { cmd: '/party rooms', role: 'player', desc: 'Open the interactive room list menu' },
+        { cmd: '/party enter <room|group> [difficulty]', role: 'player', desc: 'Enter as a party; omitting difficulty opens the difficulty menu' },
+        { cmd: '/party solo <room|group> [difficulty]', role: 'player', desc: 'Enter an arena alone' },
+        { cmd: '/party queue', role: 'player', desc: 'Show your place in line (or /party queue leave to exit queue)' },
+        { cmd: '/worldboss rooms', role: 'player', desc: 'View room status; also /worldboss top (leaderboards) & stats (open to everyone)' },
+        // Admin commands
+        { cmd: '/worldboss manage [boss]', role: 'admin', desc: 'Open the Boss Editor: skills, ultimates, armor, and rewards' },
+        { cmd: '/worldboss arena <sub>', role: 'admin', desc: 'Room editor (also /worldboss arenas). Subs: create, clone, delete, info, lobby, bossspawn, exit, boss, difficulty, party, radius, cooldown, solo, full, enable, disable, name' },
+        { cmd: '/worldboss group <sub>', role: 'admin', desc: 'Manage one portal for several rooms. Subs: create, delete, add, remove, info, name, list' },
+        { cmd: '/worldboss wand', role: 'admin', desc: 'Get the Portal Wand; pair with /worldboss portal <room> add and exitarea <room> add' },
+        { cmd: '/worldboss tp <room> [lobby|boss|exit]', role: 'admin', desc: 'Teleport directly to a configured room point' },
+        { cmd: '/worldboss ultimates [restore]', role: 'admin', desc: 'Edit ultimates in-game or restore default presets' },
+        { cmd: '/worldboss settings', role: 'admin', desc: 'Open the in-game plugin settings menu' },
+        { cmd: '/worldboss spawn', role: 'admin', desc: 'Test-spawn a boss; also kill, status, and list to inspect running bosses' },
+        { cmd: '/worldboss rewards <boss>', role: 'admin', desc: 'Edit a boss’s reward GUI directly' },
+        { cmd: '/worldboss give <item> [player]', role: 'admin', desc: 'Give a special boss drop to yourself or another player' },
+        { cmd: '/worldboss diagnose', role: 'admin', desc: 'Check room setup for missing components; use /worldboss reload to reload all YAML configs' },
+      ];
+
+      const SKILLS = [
+        { name: 'Shockwave', cd: '4s', effect: 'Warning ring, then knockback and damage; boss is staggered' },
+        { name: 'Lightning', cd: '6s', effect: 'Marks players; lightning lands 1s later' },
+        { name: 'Summon', cd: '20s', effect: 'Calls minions (capped by minions.max)' },
+        { name: 'Fire Rain', cd: '7s', effect: 'Fire blasts around players; sets them alight' },
+        { name: 'Frost Nova', cd: '10s', effect: 'Huge ring: damage, slowness, freezing' },
+        { name: 'Poison Cloud', cd: '8s', effect: 'Poison clouds where players stand' },
+        { name: 'Leap', cd: '10s', effect: 'Jumps at a player, smashes, then is staggered' },
+        { name: 'Blink', cd: '7s', effect: 'Teleports behind a player and slashes' },
+        { name: 'Gravity Pull', cd: '13s', effect: 'Drags everyone in, then smashes the centre' },
+        { name: 'Meteor', cd: '15s', effect: 'Delayed heavy impact on a player’s position' },
+        { name: 'Shield', cd: '30s', effect: 'Gains a shield; breaking it staggers the boss' },
+        { name: 'Heal', cd: '25s', effect: '3s channel; dealing enough damage interrupts it' },
+        { name: 'Charge', cd: '12s', effect: 'Locks on (a line shows the path), then dashes through' },
+        { name: 'Soul Drain', cd: '18s', effect: 'Drains nearby players and heals the boss' },
+        { name: 'Thunder Storm', cd: '17s', effect: 'Many marked lightning strikes across the arena' },
+        { name: 'Bind', cd: '15s', effect: 'Roots a few players for 2.5s, then hits them' },
+        { name: 'Curse', cd: '20s', effect: 'Inflicts weakness and darkness on everyone nearby' },
+        { name: 'Earthquake', cd: '14s', effect: 'Spreading shake rings; jump to avoid' },
+        { name: 'Enrage', cd: '35s', effect: 'Speed and strength boost for 8s' },
+        { name: 'Whirlwind', cd: '9s', effect: 'Three quick spinning smashes' },
+        { name: 'Arrow Volley', cd: '8s', effect: 'Fires arrow bursts at several players' },
+      ];
+
+      const ULTIMATES = [
+        { name: 'Cosmic Meteor', type: 'COSMIC_METEOR', effect: 'A rain of huge meteors', set: 'Standard' },
+        { name: 'Supernova', type: 'SUPERNOVA', effect: 'Dozens of fireballs', set: 'Standard' },
+        { name: 'Lava Floor', type: 'LAVA_FLOOR', effect: 'The floor turns to lava; reach a safe island', set: 'Standard' },
+        { name: 'Sonic Boom', type: 'SONIC', effect: 'Sound waves across the room', set: 'Standard' },
+        { name: 'Death Laser', type: 'LASER', effect: 'Sweeping beams', set: 'Standard' },
+        { name: 'Detonation', type: 'AOE', effect: 'Timed area blasts', set: 'Standard' },
+        { name: 'Water Dragon', type: 'WATER_DRAGON', effect: 'Dragons sweep the room', set: 'Standard' },
+        { name: 'Ice Spikes', type: 'ICE_SPIKES', effect: 'Lines of spikes', set: 'Standard' },
+        { name: 'Fire Breathing', type: 'FIRE_BREATHING', effect: 'Cone of fire', set: 'Standard' },
+        { name: 'Black Hole', type: 'BLACK_HOLE', effect: 'Pulls everyone inward', set: 'Standard' },
+        { name: 'Thunder Storm', type: 'LIGHTNING_STORM', effect: 'Barrage of lightning strikes', set: 'Standard' },
+        { name: 'Soul Harvest', type: 'SOUL_HARVEST', effect: 'Drains players over time', set: 'Standard' },
+        { name: 'Blizzard', type: 'BLIZZARD', effect: 'Freezing cold; stand in warm safe zones', set: 'Standard' },
+        { name: 'Black Flash', type: 'BLACK_FLASH', effect: 'Charged, high-damage flashes', set: 'Cursed-Sorcery' },
+        { name: 'Reverse Technique', type: 'REVERSE_TECHNIQUE', effect: 'The boss heals a percentage of max health per second', set: 'Cursed-Sorcery' },
+        { name: 'Simple Domain', type: 'SIMPLE_DOMAIN', effect: 'A defensive barrier phase', set: 'Cursed-Sorcery' },
+        { name: 'Heavenly Restriction', type: 'HEAVENLY_RESTRICTION', effect: 'Rapid dashes through the room', set: 'Cursed-Sorcery' },
+        { name: 'Shikigami', type: 'SHIKIGAMI', effect: 'Summons up to 10 minions', set: 'Cursed-Sorcery' },
+        { name: 'Domain Expansion', type: 'DOMAIN_EXPANSION', effect: 'Traps players in the boss’s domain', set: 'Cursed-Sorcery' },
+      ];
+
+      const CONFIG_SETTINGS = [
+        { key: 'language', def: 'en', desc: 'Active locale file (en or es)' },
+        { key: 'party.size', def: '4', desc: 'Maximum number of players in a party' },
+        { key: 'arena.start-delay', def: '10 s', desc: 'Preparation countdown before the boss spawns' },
+        { key: 'arena.exit-delay / exit-timeout', def: '10 s / 90 s', desc: 'Time before players are teleported out (without / with an exit area)' },
+        { key: 'arena.time-limit-minutes', def: '20', desc: 'Maximum fight duration; exceeding it counts as a loss' },
+        { key: 'arena.fail-cooldown-minutes', def: '2', desc: 'Duration the room stays closed after a failed run' },
+        { key: 'arena.keep-inventory', def: 'true', desc: 'Players who die keep their items and are sent out of the arena' },
+        { key: 'arena.queue', def: 'true', desc: 'Parties wait in an ordered queue when every room in a group is busy' },
+        { key: 'protect-blocks', def: 'true', desc: 'Bosses, minions, and projectiles never break or burn blocks' },
+        { key: 'rewards.min-damage-share', def: '0.03', desc: 'Minimum damage share (3%) required to qualify for boss rewards' },
+        { key: 'rewards.daily-limit', def: '0', desc: 'Boss rewards allowed per player per day (0 = unlimited)' },
+        { key: 'discord.webhook-url', def: 'empty', desc: 'Discord webhook URL to announce room clears' },
+      ];
+
+      const TROUBLESHOOTING_ITEMS = [
+        {
+          symptom: '"This portal isn\'t set up yet"',
+          cause: 'The room or group is missing an assigned boss, lobby spawn, or boss spawn point.',
+          fix: 'Run /worldboss diagnose to inspect the exact missing requirement.',
+          cmd: '/worldboss diagnose'
+        },
+        {
+          symptom: 'No Solo/Party menu opens in a multi-room group',
+          cause: 'The Solo/Party menu only opens immediately when at least one room in the group is free.',
+          fix: 'If all grouped rooms are currently occupied, parties automatically enter the queue (when arena.queue: true).',
+          cmd: '/party queue'
+        },
+        {
+          symptom: 'Portal particles are fire instead of purple',
+          cause: 'Particle color reflects real-time availability.',
+          fix: 'Purple particles indicate an open, available room; fire particles mean the room is currently busy or closed.',
+          cmd: '/worldboss rooms'
+        },
+        {
+          symptom: 'Plugin will not load on startup',
+          cause: 'Lmnrboss 2.7.0 targets a modern runtime and beta Paper API.',
+          fix: 'Verify your server is running Paper api-version 26.3 and Java 25.',
+          cmd: null
+        }
+      ];
+
+      // ==========================================
+      // 2. UTILITY FUNCTIONS (Toast & Clipboard)
+      // ==========================================
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const toast = document.createElement('div');
+        toast.className = 'pointer-events-auto flex items-center gap-2 px-3.5 py-2 rounded-lg shadow-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 transform translate-y-2 opacity-0 transition-all duration-200';
+        toast.innerHTML = `
+          <svg class="w-4 h-4 text-emerald-500 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+          </svg>
+          <span>${message}</span>
+        `;
+        container.appendChild(toast);
+        requestAnimationFrame(() => {
+          toast.classList.remove('translate-y-2', 'opacity-0');
+        });
+        setTimeout(() => {
+          toast.classList.add('translate-y-2', 'opacity-0');
+          setTimeout(() => toast.remove(), 220);
+        }, 2000);
+      }
+
+      function copyToClipboard(text) {
+        try {
+          const textarea = document.createElement('textarea');
+          textarea.value = text;
+          textarea.setAttribute('readonly', '');
+          textarea.style.position = 'fixed';
+          textarea.style.opacity = '0';
+          document.body.appendChild(textarea);
+          textarea.select();
+          document.execCommand('copy');
+          document.body.removeChild(textarea);
+          showToast(`Copied <code class="font-mono text-brand-600 dark:text-brand-400">${escapeHtml(text)}</code>`);
+        } catch (err) {
+          showToast('Unable to copy command');
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      // ==========================================
+      // 3. RENDER NAVIGATION & SECTIONS
+      // ==========================================
+      function renderNavigation() {
+        const desktopNav = document.getElementById('desktop-nav-links');
+        const mobileNav = document.getElementById('mobile-nav-links');
+        const html = NAV_ITEMS.map(item => `
+          <a href="#${item.id}" data-nav-target="${item.id}" class="nav-link block px-3 py-2 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100/80 dark:hover:bg-zinc-900/80 font-medium transition-colors">
+            ${item.label}
+          </a>
+        `).join('');
+        desktopNav.innerHTML = html;
+        mobileNav.innerHTML = html;
+      }
+
+      // Quick Start Checklist with LocalStorage persistence
+      let completedSteps = new Set();
+      try {
+        const saved = JSON.parse(localStorage.getItem('lmnrboss-setup-steps') || '[]');
+        if (Array.isArray(saved)) completedSteps = new Set(saved);
+      } catch (e) {}
+
+      function saveSetupProgress() {
+        try {
+          localStorage.setItem('lmnrboss-setup-steps', JSON.stringify([...completedSteps]));
+        } catch (e) {}
+      }
+
+      function updateSetupProgressUI() {
+        const count = completedSteps.size;
+        const total = QUICKSTART_STEPS.length;
+        document.getElementById('setup-progress-text').textContent = `${count} / ${total} completed`;
+        document.getElementById('setup-progress-bar').style.width = `${(count / total) * 100}%`;
+      }
+
+      function renderQuickStart() {
+        const container = document.getElementById('quickstart-steps');
+        container.innerHTML = QUICKSTART_STEPS.map(s => {
+          const isDone = completedSteps.has(s.step);
+          const allCmds = [s.cmd, ...(s.extraCmds || [])].filter(Boolean);
+          const cmdBadges = allCmds.map(c => `
+            <button type="button" data-copy="${escapeHtml(c)}" class="copy-btn inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800/90 hover:bg-brand-50 dark:hover:bg-brand-500/15 text-zinc-800 dark:text-zinc-200 border border-zinc-200/80 dark:border-zinc-700/80 hover:border-brand-400 transition-colors">
+              <span>${escapeHtml(c)}</span>
+              <svg class="w-3 h-3 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+            </button>
+          `).join('');
+
+          return `
+            <div data-step="${s.step}" class="setup-step-card group p-4 rounded-xl border transition-all cursor-pointer ${
+              isDone
+                ? 'border-emerald-200/90 dark:border-emerald-500/30 bg-emerald-50/40 dark:bg-emerald-500/5'
+                : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 hover:border-zinc-300 dark:hover:border-zinc-700'
+            }">
+              <div class="flex items-start gap-3.5">
+                <button type="button" aria-label="Mark step ${s.step} complete" class="mt-0.5 w-6 h-6 rounded-full flex items-center justify-center text-xs font-mono font-semibold shrink-0 border transition-colors ${
+                  isDone
+                    ? 'bg-emerald-500 border-emerald-500 text-white'
+                    : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 group-hover:border-brand-500'
+                }">
+                  ${isDone ? '✓' : s.step}
+                </button>
+                <div class="flex-1 min-w-0 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-sm font-semibold ${isDone ? 'line-through text-zinc-400 dark:text-zinc-500' : 'text-zinc-900 dark:text-white'}">${escapeHtml(s.title)}</h3>
+                  </div>
+                  <p class="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">${escapeHtml(s.desc)}</p>
+                  ${cmdBadges ? `<div class="flex flex-wrap gap-2 pt-0.5">${cmdBadges}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+        updateSetupProgressUI();
+      }
+
+      // Commands Table Rendering & Filtering
+      let currentCmdTab = 'all';
+      let currentCmdQuery = '';
+
+      function renderCommands() {
+        const tbody = document.getElementById('commands-tbody');
+        const filtered = COMMANDS.filter(item => {
+          const matchesTab = currentCmdTab === 'all' || item.role === currentCmdTab;
+          const q = currentCmdQuery.toLowerCase();
+          const matchesQuery = !q || item.cmd.toLowerCase().includes(q) || item.desc.toLowerCase().includes(q);
+          return matchesTab && matchesQuery;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="py-8 text-center text-xs text-zinc-500">No matching commands found.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(item => `
+          <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40 transition-colors">
+            <td class="py-3 px-4 font-mono text-xs font-medium text-brand-700 dark:text-brand-300 whitespace-nowrap">
+              ${escapeHtml(item.cmd)}
+            </td>
+            <td class="py-3 px-4 hidden sm:table-cell">
+              <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-medium ${
+                item.role === 'player'
+                  ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'
+                  : 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'
+              }">
+                ${item.role === 'player' ? 'Player' : 'Admin'}
+              </span>
+            </td>
+            <td class="py-3 px-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">${escapeHtml(item.desc)}</td>
+            <td class="py-3 px-4 text-right">
+              <button type="button" data-copy="${escapeHtml(item.cmd)}" title="Copy command" class="copy-btn p-1.5 rounded-md text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+              </button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // Skills & Ultimates Rendering & Filtering
+      let currentCombatQuery = '';
+
+      function renderCombatTables() {
+        const q = currentCombatQuery.toLowerCase();
+
+        // Skills
+        const filteredSkills = SKILLS.filter(s =>
+          !q || s.name.toLowerCase().includes(q) || s.effect.toLowerCase().includes(q) || s.cd.toLowerCase().includes(q)
+        );
+        const skillsTbody = document.getElementById('skills-tbody');
+        skillsTbody.innerHTML = filteredSkills.length
+          ? filteredSkills.map(s => `
+              <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40 transition-colors">
+                <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm">${escapeHtml(s.name)}</td>
+                <td class="py-3 px-4 font-mono text-xs text-zinc-500 dark:text-zinc-400">
+                  <span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">${escapeHtml(s.cd)}</span>
+                </td>
+                <td class="py-3 px-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">${escapeHtml(s.effect)}</td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="3" class="py-8 text-center text-xs text-zinc-500">No matching skills found.</td></tr>`;
+
+        // Ultimates
+        const filteredUltimates = ULTIMATES.filter(u =>
+          !q || u.name.toLowerCase().includes(q) || u.type.toLowerCase().includes(q) || u.effect.toLowerCase().includes(q) || u.set.toLowerCase().includes(q)
+        );
+        const ultimatesTbody = document.getElementById('ultimates-tbody');
+        ultimatesTbody.innerHTML = filteredUltimates.length
+          ? filteredUltimates.map(u => `
+              <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40 transition-colors">
+                <td class="py-3 px-4 font-semibold text-zinc-900 dark:text-zinc-100 text-xs sm:text-sm">${escapeHtml(u.name)}</td>
+                <td class="py-3 px-4">
+                  <button type="button" data-copy="${escapeHtml(u.type)}" title="Copy Ultimate Type ID" class="copy-btn inline-flex items-center gap-1 font-mono text-[11px] px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-brand-700 dark:text-brand-300 hover:border-brand-500 border border-transparent transition-colors">
+                    ${escapeHtml(u.type)}
+                  </button>
+                </td>
+                <td class="py-3 px-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">
+                  <span>${escapeHtml(u.effect)}</span>
+                  ${u.set === 'Cursed-Sorcery' ? '<span class="ml-2 inline-block text-[10px] font-mono uppercase px-1.5 py-0.5 rounded bg-purple-100 text-purple-700 dark:bg-purple-500/15 dark:text-purple-300">Cursed-Sorcery</span>' : ''}
+                </td>
+              </tr>
+            `).join('')
+          : `<tr><td colspan="3" class="py-8 text-center text-xs text-zinc-500">No matching ultimates found.</td></tr>`;
+      }
+
+      // Config Table Rendering
+      function renderConfig() {
+        const tbody = document.getElementById('config-tbody');
+        tbody.innerHTML = CONFIG_SETTINGS.map(c => `
+          <tr class="hover:bg-zinc-50/80 dark:hover:bg-zinc-900/40 transition-colors">
+            <td class="py-3 px-4 font-mono text-xs font-medium text-zinc-900 dark:text-zinc-100 whitespace-nowrap">${escapeHtml(c.key)}</td>
+            <td class="py-3 px-4 font-mono text-xs text-brand-600 dark:text-brand-400 whitespace-nowrap">${escapeHtml(c.def)}</td>
+            <td class="py-3 px-4 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400">${escapeHtml(c.desc)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Troubleshooting Accordion Rendering
+      function renderTroubleshooting() {
+        const container = document.getElementById('troubleshooting-list');
+        container.innerHTML = TROUBLESHOOTING_ITEMS.map((item, idx) => `
+          <details class="group rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/40 overflow-hidden" ${idx === 0 ? 'open' : ''}>
+            <summary class="flex items-center justify-between gap-4 p-4 cursor-pointer list-none select-none font-medium text-sm text-zinc-900 dark:text-white hover:bg-zinc-50 dark:hover:bg-zinc-900/70 transition-colors">
+              <div class="flex items-center gap-2.5">
+                <span class="w-2 h-2 rounded-full bg-amber-500 shrink-0"></span>
+                <span>${escapeHtml(item.symptom)}</span>
+              </div>
+              <svg class="w-4 h-4 text-zinc-400 transition-transform duration-200 group-open:rotate-180 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+              </svg>
+            </summary>
+            <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 border-t border-zinc-100 dark:border-zinc-800/80 space-y-2">
+              <p><strong class="text-zinc-800 dark:text-zinc-200">Cause:</strong> ${escapeHtml(item.cause)}</p>
+              <p><strong class="text-zinc-800 dark:text-zinc-200">Resolution:</strong> ${escapeHtml(item.fix)}</p>
+              ${item.cmd ? `
+                <div class="pt-1">
+                  <button type="button" data-copy="${escapeHtml(item.cmd)}" class="copy-btn inline-flex items-center gap-1.5 font-mono text-xs px-2.5 py-1 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 hover:border-brand-500 border border-zinc-200 dark:border-zinc-700 transition-colors">
+                    <span>${escapeHtml(item.cmd)}</span>
+                    <svg class="w-3 h-3 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                  </button>
+                </div>
+              ` : ''}
+            </div>
+          </details>
+        `).join('');
+      }
+
+      // ==========================================
+      // 4. EVENT LISTENERS & INTERACTIONS
+      // ==========================================
+      function initEvents() {
+        // Delegated Copy-to-Clipboard
+        document.addEventListener('click', (e) => {
+          const copyBtn = e.target.closest('.copy-btn');
+          if (copyBtn) {
+            e.stopPropagation();
+            const text = copyBtn.getAttribute('data-copy');
+            if (text) copyToClipboard(text);
+            return;
+          }
+
+          // Quick Start Checklist toggle
+          const stepCard = e.target.closest('.setup-step-card');
+          if (stepCard) {
+            const stepNum = Number(stepCard.getAttribute('data-step'));
+            if (completedSteps.has(stepNum)) {
+              completedSteps.delete(stepNum);
+            } else {
+              completedSteps.add(stepNum);
+            }
+            saveSetupProgress();
+            renderQuickStart();
+          }
+        });
+
+        // Reset Setup Progress
+        document.getElementById('reset-setup-btn').addEventListener('click', () => {
+          completedSteps.clear();
+          saveSetupProgress();
+          renderQuickStart();
+          showToast('Setup checklist reset');
+        });
+
+        // Command Tabs
+        document.querySelectorAll('.cmd-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.cmd-tab').forEach(b => {
+              b.classList.remove('active', 'bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+              b.classList.add('text-zinc-600', 'dark:text-zinc-400');
+            });
+            btn.classList.add('active', 'bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+            btn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+            currentCmdTab = btn.getAttribute('data-cmd-tab');
+            renderCommands();
+          });
+        });
+
+        // Command Search
+        document.getElementById('cmd-search').addEventListener('input', (e) => {
+          currentCmdQuery = e.target.value;
+          renderCommands();
+        });
+
+        // Combat Tabs (Skills vs Ultimates)
+        document.querySelectorAll('.combat-tab').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('.combat-tab').forEach(b => {
+              b.classList.remove('active', 'bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+              b.classList.add('text-zinc-600', 'dark:text-zinc-400');
+            });
+            btn.classList.add('active', 'bg-white', 'dark:bg-zinc-800', 'text-zinc-900', 'dark:text-white', 'shadow-xs');
+            btn.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+
+            const tab = btn.getAttribute('data-combat-tab');
+            document.getElementById('skills-panel').classList.toggle('hidden', tab !== 'skills');
+            document.getElementById('ultimates-panel').classList.toggle('hidden', tab !== 'ultimates');
+          });
+        });
+
+        // Combat Search
+        document.getElementById('combat-search').addEventListener('input', (e) => {
+          currentCombatQuery = e.target.value;
+          renderCombatTables();
+        });
+
+        // Global Header Quick Jump Search
+        const globalInput = document.getElementById('global-jump-input');
+        globalInput.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            const q = globalInput.value.trim().toLowerCase();
+            if (!q) return;
+
+            if (q.startsWith('/') || q.includes('party') || q.includes('worldboss') || q.includes('perm')) {
+              currentCmdTab = 'all';
+              currentCmdQuery = q;
+              document.getElementById('cmd-search').value = globalInput.value.trim();
+              renderCommands();
+              document.getElementById('commands').scrollIntoView({ behavior: 'smooth' });
+            } else if (ULTIMATES.some(u => u.name.toLowerCase().includes(q) || u.type.toLowerCase().includes(q))) {
+              currentCombatQuery = q;
+              document.getElementById('combat-search').value = globalInput.value.trim();
+              renderCombatTables();
+              document.querySelector('[data-combat-tab="ultimates"]').click();
+              document.getElementById('combat').scrollIntoView({ behavior: 'smooth' });
+            } else if (SKILLS.some(s => s.name.toLowerCase().includes(q))) {
+              currentCombatQuery = q;
+              document.getElementById('combat-search').value = globalInput.value.trim();
+              renderCombatTables();
+              document.querySelector('[data-combat-tab="skills"]').click();
+              document.getElementById('combat').scrollIntoView({ behavior: 'smooth' });
+            } else if (CONFIG_SETTINGS.some(c => c.key.toLowerCase().includes(q) || c.desc.toLowerCase().includes(q))) {
+              document.getElementById('configuration').scrollIntoView({ behavior: 'smooth' });
+            } else {
+              document.getElementById('troubleshooting').scrollIntoView({ behavior: 'smooth' });
+            }
+          }
+        });
+
+        // Keyboard shortcut '/' to focus global search
+        document.addEventListener('keydown', (e) => {
+          if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+            e.preventDefault();
+            globalInput.focus();
+          }
+        });
+
+        // Theme Toggle
+        document.getElementById('theme-toggle').addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('lmnrboss-theme', isDark ? 'dark' : 'light');
+          } catch (e) {}
+        });
+
+        // Mobile Drawer Controls
+        const drawer = document.getElementById('mobile-drawer');
+        const backdrop = document.getElementById('mobile-drawer-backdrop');
+
+        function openDrawer() {
+          drawer.classList.remove('-translate-x-full');
+          backdrop.classList.remove('hidden');
+        }
+        function closeDrawer() {
+          drawer.classList.add('-translate-x-full');
+          backdrop.classList.add('hidden');
+        }
+
+        document.getElementById('mobile-menu-btn').addEventListener('click', openDrawer);
+        document.getElementById('mobile-drawer-close').addEventListener('click', closeDrawer);
+        backdrop.addEventListener('click', closeDrawer);
+        document.getElementById('mobile-nav-links').addEventListener('click', (e) => {
+          if (e.target.closest('a')) closeDrawer();
+        });
+
+        // ScrollSpy for Active Sidebar Link Highlighting
+        const sections = NAV_ITEMS.map(item => document.getElementById(item.id)).filter(Boolean);
+        const navLinks = document.querySelectorAll('.nav-link');
+
+        function updateActiveNav() {
+          let currentId = sections[0]?.id;
+          const scrollPos = window.scrollY + 130;
+          for (const sec of sections) {
+            if (sec.offsetTop <= scrollPos) {
+              currentId = sec.id;
+            }
+          }
+          navLinks.forEach(link => {
+            const isMatch = link.getAttribute('data-nav-target') === currentId;
+            if (isMatch) {
+              link.classList.add('bg-brand-50', 'text-brand-700', 'dark:bg-brand-500/10', 'dark:text-brand-300');
+              link.classList.remove('text-zinc-600', 'dark:text-zinc-400');
+            } else {
+              link.classList.remove('bg-brand-50', 'text-brand-700', 'dark:bg-brand-500/10', 'dark:text-brand-300');
+              link.classList.add('text-zinc-600', 'dark:text-zinc-400');
+            }
+          });
+        }
+
+        window.addEventListener('scroll', updateActiveNav, { passive: true });
+        updateActiveNav();
+      }
+
+      // Initialize on DOM Ready
+      document.addEventListener('DOMContentLoaded', () => {
+        renderNavigation();
+        renderQuickStart();
+        renderCommands();
+        renderCombatTables();
+        renderConfig();
+        renderTroubleshooting();
+        initEvents();
+      });
+    })();
+  </script>
+</body>
+</html>
